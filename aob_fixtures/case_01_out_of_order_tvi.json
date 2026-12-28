@@ -1,0 +1,102 @@
+{
+  "fixture_id": "case_01_out_of_order_tvi",
+  "data_provenance": "synthetic_benchmark_fixture",
+  "model_state": {
+    "active_model_version": "v2",
+    "model_status": "active",
+    "payload_sha256_verified": true
+  },
+  "stream_events": [
+    {
+      "cycle_id": "cycle_001",
+      "sensor": "temperature",
+      "value": 65.62,
+      "unit": "C",
+      "source_timestamp": "2026-12-10T10:00:01.100Z",
+      "cse_arrival_timestamp": "2026-12-10T10:00:01.140Z"
+    },
+    {
+      "cycle_id": "cycle_001",
+      "sensor": "vibration",
+      "value": 0.335,
+      "unit": "mm/s",
+      "source_timestamp": "2026-12-10T10:00:01.200Z",
+      "cse_arrival_timestamp": "2026-12-10T10:00:01.245Z"
+    },
+    {
+      "cycle_id": "cycle_001",
+      "sensor": "current",
+      "value": 7.98,
+      "unit": "A",
+      "source_timestamp": "2026-12-10T10:00:01.300Z",
+      "cse_arrival_timestamp": "2026-12-10T10:00:01.330Z",
+      "triggers_notification": true
+    },
+    {
+      "cycle_id": "cycle_002",
+      "sensor": "current",
+      "value": 11.45,
+      "unit": "A",
+      "source_timestamp": "2026-12-10T10:00:06.300Z",
+      "cse_arrival_timestamp": "2026-12-10T10:00:06.335Z",
+      "triggers_notification": true
+    },
+    {
+      "cycle_id": "cycle_002",
+      "sensor": "temperature",
+      "value": 78.10,
+      "unit": "C",
+      "source_timestamp": "2026-12-10T10:00:06.100Z",
+      "cse_arrival_timestamp": "2026-12-10T10:00:06.620Z"
+    },
+    {
+      "cycle_id": "cycle_002",
+      "sensor": "vibration",
+      "value": 0.812,
+      "unit": "mm/s",
+      "source_timestamp": "2026-12-10T10:00:06.200Z",
+      "cse_arrival_timestamp": "2026-12-10T10:00:06.680Z"
+    }
+  ],
+  "evaluation_points": [
+    {
+      "at_timestamp": "2026-12-10T10:00:01.330Z",
+      "latest_cse_snapshot": {
+        "temperature": { "cycle_id": "cycle_001", "source_timestamp": "2026-12-10T10:00:01.100Z", "value": 65.62 },
+        "vibration": { "cycle_id": "cycle_001", "source_timestamp": "2026-12-10T10:00:01.200Z", "value": 0.335 },
+        "current": { "cycle_id": "cycle_001", "source_timestamp": "2026-12-10T10:00:01.300Z", "value": 7.98 }
+      },
+      "expected_decision": "RUN_INFERENCE",
+      "synthetic_detector_output": {
+        "label": "NORMAL",
+        "model_version": "v2",
+        "is_synthetic": true
+      }
+    },
+    {
+      "at_timestamp": "2026-12-10T10:00:06.335Z",
+      "latest_cse_snapshot": {
+        "temperature": { "cycle_id": "cycle_001", "source_timestamp": "2026-12-10T10:00:01.100Z", "value": 65.62 },
+        "vibration": { "cycle_id": "cycle_001", "source_timestamp": "2026-12-10T10:00:01.200Z", "value": 0.335 },
+        "current": { "cycle_id": "cycle_002", "source_timestamp": "2026-12-10T10:00:06.300Z", "value": 11.45 }
+      },
+      "expected_decision": "DEFER_AND_REREAD",
+      "reason": "Cycle ID / source_timestamp mismatch: current is at cycle_002 (10:00:06.300Z) while temperature and vibration are still at cycle_001 (skew > 5.0s). Do not run inference on mixed-cycle vectors; wait/re-read until cycle_002 T and V arrive."
+    },
+    {
+      "at_timestamp": "2026-12-10T10:00:06.700Z",
+      "latest_cse_snapshot": {
+        "temperature": { "cycle_id": "cycle_002", "source_timestamp": "2026-12-10T10:00:06.100Z", "value": 78.10 },
+        "vibration": { "cycle_id": "cycle_002", "source_timestamp": "2026-12-10T10:00:06.200Z", "value": 0.812 },
+        "current": { "cycle_id": "cycle_002", "source_timestamp": "2026-12-10T10:00:06.300Z", "value": 11.45 }
+      },
+      "expected_decision": "REREAD_COMPLETE_RUN_INFERENCE",
+      "synthetic_detector_output": {
+        "label": "ANOMALY",
+        "model_version": "v2",
+        "alert_written_to_onem2m": true,
+        "is_synthetic": true
+      }
+    }
+  ]
+}
