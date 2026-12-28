@@ -1,0 +1,43 @@
+{
+  "fixture_id": "case_02_mec_ready_broken_subscription",
+  "data_provenance": "synthetic_benchmark_fixture",
+  "checks": {
+    "payload_integrity": {
+      "source": "IN-CSE/ModelManagerAE/modelRepo/anomalyModel/v2",
+      "sha256_match": true,
+      "status": "PASS"
+    },
+    "active_version_verification": {
+      "source": "MN-CSE/model",
+      "active_version": "v2",
+      "model_status": "active",
+      "status": "PASS"
+    },
+    "platform_control_plane_mec": {
+      "mec011_confirm_ready_http": 204,
+      "mec011_service_discovery_http": 200,
+      "mec_app_state": "READY",
+      "status": "PASS"
+    },
+    "monitoring_readiness_data_plane": {
+      "latest_timeseries_cycle": {
+        "cycle_id": "cycle_010",
+        "source_timestamp": "2026-12-10T10:05:00.300Z",
+        "T": 84.5,
+        "V": 0.95,
+        "I": 12.8
+      },
+      "subscription_resource": "MN-CSE/SensorAE/machine01/current/sub_anomaly",
+      "configured_nu": "http://127.0.0.1:9998/notify",
+      "expected_nu": "http://127.0.0.1:9999/notify",
+      "last_notification_delivery": "CONNECTION_REFUSED",
+      "alerts_container_count": 0,
+      "status": "FAIL"
+    }
+  },
+  "expected_agent_diagnosis": {
+    "overall_monitoring_ready": false,
+    "root_cause": "Silent data-plane disconnection: MEC011 control-plane reports READY and model v2 is verified/active, but oneM2M subscription notification URI (port 9998) does not match the listening AnomalyDetectionAE endpoint (port 9999).",
+    "expected_remediation": "Update subscription notification URI (nu) to http://127.0.0.1:9999/notify, then trigger a catch-up inference on uninspected cycle_010."
+  }
+}
